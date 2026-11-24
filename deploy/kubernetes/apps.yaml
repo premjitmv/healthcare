@@ -1,0 +1,448 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: access
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: access
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: access
+        image: healthcare-workflow:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        env:
+        - name: SERVICE
+          value: access
+        - name: ConnectionStrings__Workflow
+          valueFrom:
+            secretKeyRef:
+              name: healthcare-databases
+              key: access
+        envFrom:
+        - configMapRef:
+            name: healthcare-runtime
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: access
+spec:
+  selector:
+    app.kubernetes.io/name: access
+    app.kubernetes.io/part-of: healthcare
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clinical
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: clinical
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: clinical
+        image: healthcare-workflow:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        env:
+        - name: SERVICE
+          value: clinical
+        - name: ConnectionStrings__Workflow
+          valueFrom:
+            secretKeyRef:
+              name: healthcare-databases
+              key: clinical
+        envFrom:
+        - configMapRef:
+            name: healthcare-runtime
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clinical
+spec:
+  selector:
+    app.kubernetes.io/name: clinical
+    app.kubernetes.io/part-of: healthcare
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: revenue
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: revenue
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: revenue
+        image: healthcare-workflow:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        env:
+        - name: SERVICE
+          value: revenue
+        - name: ConnectionStrings__Workflow
+          valueFrom:
+            secretKeyRef:
+              name: healthcare-databases
+              key: revenue
+        envFrom:
+        - configMapRef:
+            name: healthcare-runtime
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: revenue
+spec:
+  selector:
+    app.kubernetes.io/name: revenue
+    app.kubernetes.io/part-of: healthcare
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: gateway
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: gateway
+        image: healthcare-workflow:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        env:
+        - name: SERVICE
+          value: gateway
+        envFrom:
+        - configMapRef:
+            name: healthcare-runtime
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  selector:
+    app.kubernetes.io/name: gateway
+    app.kubernetes.io/part-of: healthcare
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: interop
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: interop
+        image: healthcare-workflow:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        env:
+        - name: SERVICE
+          value: interop
+        - name: ConnectionStrings__Fhir
+          valueFrom:
+            secretKeyRef:
+              name: healthcare-databases
+              key: fhir
+        envFrom:
+        - configMapRef:
+            name: healthcare-runtime
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: simulator
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: simulator
+        image: healthcare-workflow:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        env:
+        - name: SERVICE
+          value: simulator
+        envFrom:
+        - configMapRef:
+            name: healthcare-runtime
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: simulator
+spec:
+  selector:
+    app.kubernetes.io/name: simulator
+    app.kubernetes.io/part-of: healthcare
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: portal
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: portal
+        image: healthcare-portal:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal
+spec:
+  selector:
+    app.kubernetes.io/name: portal
+    app.kubernetes.io/part-of: healthcare
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: api
+      app.kubernetes.io/part-of: healthcare
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: api
+        image: healthcare-fhir:local
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        env:
+        - name: ConnectionStrings__Fhir
+          valueFrom:
+            secretKeyRef:
+              name: healthcare-databases
+              key: fhir
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/part-of: healthcare
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http

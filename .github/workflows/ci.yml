@@ -9,3 +9,29 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build src/Healthcare.Fhir.Api/Healthcare.Fhir.Api.csproj -c Release
+      - run: dotnet test tests/Healthcare.Workflow.Tests -c Release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: portal
+      - run: docker compose config -q
+      - run: docker compose up --build -d
+      - name: Verify workflow and FHIR
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://localhost:8180/realms/healthcare/.well-known/openid-configuration > /dev/null &&
+               curl -fsS http://localhost:8088/health > /dev/null &&
+               curl -fsS http://localhost:8080/health > /dev/null; then
+              python3 tests/workflow_smoke.py --compose-faults
+              exit
+            fi
+            sleep 3
+          done
+          exit 1
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down

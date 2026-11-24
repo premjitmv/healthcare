@@ -2,3 +2,7 @@
 **/obj/
 .env
 .vs/
+
+portal/node_modules/
+portal/dist/
+**/__pycache__/

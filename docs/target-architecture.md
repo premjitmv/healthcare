@@ -39,3 +39,7 @@ Proposed demo targets: p95 read latency <300 ms at 50 requests/sec, RPO 5 min an
 5. Add portal, identity, audit and observability.
 6. Add advisory AI and automated acceptance suite.
 7. Document deployment and recovery.
+
+## Implementation
+
+See [ARC42 implementation view](arc42.md) and [synthetic interoperability contracts](interoperability.md) for the implemented runtime and its current limits.

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "SYN-POL-01",
+    "kind": "Coding and claim check",
+    "text": "Review the synthetic code and verify that the billed amount corresponds to the documented service."
+  },
+  {
+    "id": "SYN-POL-02",
+    "kind": "Documentation check",
+    "text": "Check whether documentation requires a procedure entry before resubmitting a synthetic claim."
+  },
+  {
+    "id": "SYN-POL-03",
+    "kind": "Denial classification",
+    "text": "Synthetic denial CO-16 indicates missing supporting documentation. Review the original attempt and correct or appeal as appropriate."
+  }
+]
