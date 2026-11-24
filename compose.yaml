@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: fhir
+      POSTGRES_USER: fhir
+      POSTGRES_PASSWORD: local-demo-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fhir"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - fhir-data:/var/lib/postgresql/data
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ConnectionStrings__Fhir: "Host=db;Database=fhir;Username=fhir;Password=local-demo-only"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  fhir-data:
