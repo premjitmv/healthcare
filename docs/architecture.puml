@@ -1,0 +1,9 @@
+@startuml
+actor Consumer
+component "ASP.NET Core API" as API
+component "Firely FHIR R4 parser" as FHIR
+database "PostgreSQL JSONB" as DB
+Consumer --> API : FHIR JSON
+API --> FHIR : Parse
+API --> DB : Npgsql
+@enduml
