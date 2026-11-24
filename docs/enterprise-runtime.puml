@@ -1,0 +1,38 @@
+@startuml
+skinparam componentStyle rectangle
+actor "Synthetic operator" as user
+component "React portal" as portal
+component "Keycloak" as idp
+component "YARP gateway" as gateway
+component "Patient access" as access
+component "Clinical" as clinical
+component "Revenue cycle and integrity" as revenue
+component "Clearinghouse and payer simulator" as payer
+queue "Kafka workflow and DLQ" as broker
+component "FHIR R4 facade and projection" as fhir
+database "Access / Clinical / Revenue / FHIR\nSeparate logical databases" as pg
+component "OTel Collector" as telemetry
+component "Prometheus / Grafana" as metrics
+user --> portal
+portal --> idp : OIDC PKCE
+portal --> gateway : bearer token
+gateway --> access
+gateway --> clinical
+gateway --> revenue
+gateway --> fhir
+access --> payer : 270/271 and 278
+revenue --> payer : 837, 999/277CA and 835 simulation
+access --> pg
+clinical --> pg
+revenue --> pg
+fhir --> pg
+access <--> broker
+clinical <--> broker
+revenue <--> broker
+broker --> fhir
+gateway --> telemetry
+access --> telemetry
+clinical --> telemetry
+revenue --> telemetry
+telemetry --> metrics
+@enduml

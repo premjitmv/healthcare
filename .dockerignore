@@ -1,0 +1,6 @@
+.git
+**/bin
+**/obj
+**/__pycache__
+portal/node_modules
+portal/dist

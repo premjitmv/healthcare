@@ -1,0 +1,25 @@
+@startuml
+participant Operator
+participant "Revenue cycle" as Revenue
+database PostgreSQL as DB
+participant "Clearinghouse and payer simulator" as Simulator
+queue Kafka
+Operator -> Revenue : Submit validated claim
+Revenue -> DB : Commit state, audit, command receipt, outbox
+Revenue --> Operator : Submitted
+Revenue -> Kafka : ClaimSubmitted
+Operator -> Revenue : Request acknowledgment
+Revenue -> Simulator : Simulated 837 exchange
+Simulator --> Revenue : 999 / 277CA acknowledgment
+Operator -> Revenue : Request adjudication
+Revenue -> Simulator : Adjudicate current attempt
+alt Synthetic denial
+    Simulator --> Revenue : Denial reason
+    Operator -> Revenue : Review advice, correct claim or appeal
+else Accepted
+    Simulator --> Revenue : Payment and adjustment
+    Operator -> Revenue : Record remittance and post payment
+    Revenue -> DB : Post ledger once using revision guard
+    Operator -> Revenue : Reconcile
+end
+@enduml
