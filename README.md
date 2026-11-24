@@ -1,15 +1,13 @@
 # Healthcare FHIR reference service
 
-Minimal .NET 10 / HL7 FHIR R4 learning service. Synthetic data only; not a certified FHIR server.
+.NET 10 / FHIR R4 / PostgreSQL. Synthetic data only. Not a certified FHIR server.
 
 ## Run
 
-```sh
-docker compose up --build
-curl -H 'Content-Type: application/fhir+json' --data @samples/patient.json http://localhost:8080/fhir/Patient
-curl http://localhost:8080/fhir/metadata
-```
+`docker compose up --build -d`
 
-Swagger: http://localhost:8080/swagger. Health: http://localhost:8080/health.
+`python3 samples/clinical_to_claim.py`
 
-Supports POST and GET by ID for Patient, Practitioner, Encounter and Observation. Uses Firely parsing and Npgsql JSONB storage. No full profile validation, authentication, search, updates or reference checks yet. See docs/architecture.md. Build and runtime verification pending.
+Swagger: http://localhost:8080/swagger. Metadata: http://localhost:8080/fhir/metadata.
+
+18 resource types support create/read/search/update. Search supports `_id`, `_count` (max 100) and limited `patient` reference filtering. PUT requires current weak ETag in If-Match and matching resource ID. Demo creates scripted eligibility and claim responses, not actual adjudication. No real payer or X12 integration. Full validation, reference integrity, pagination, authentication, automated tests and build/runtime verification remain pending.
